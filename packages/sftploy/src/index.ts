@@ -11,7 +11,13 @@ export type SftployResult = DeployResult;
 
 export function sftploy(options: SftployOptions): Promise<SftployResult> {
   return deploy({ port: 22, concurrency: 4, ...options }, async (options) => {
-    const client = new SftpClient();
+    // Errors are reported by the rejected operations, the default listeners
+    // would only log them in addition
+    const client = new SftpClient('sftploy', {
+      error: () => {},
+      end: () => {},
+      close: () => {},
+    });
     await client.connect({
       host: options.host,
       port: options.port,
