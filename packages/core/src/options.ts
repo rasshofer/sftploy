@@ -22,4 +22,8 @@ export const commonOptions = {
     description: 'Remote directory to upload to (default: /)',
   },
   exclude: { type: 'patterns', description: 'Glob patterns to ignore' },
+  concurrency: {
+    type: 'number',
+    description: 'Number of parallel connections for uploads',
+  },
 } satisfies OptionSpecs;

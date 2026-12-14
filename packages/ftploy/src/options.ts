@@ -27,4 +27,8 @@ export const options = {
     flagValue: 'true',
     parse: parseSecure,
   },
+  concurrency: {
+    ...commonOptions.concurrency,
+    description: 'Number of parallel connections for uploads (default: 2)',
+  },
 } satisfies OptionSpecs;

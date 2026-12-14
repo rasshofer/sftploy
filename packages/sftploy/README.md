@@ -135,6 +135,12 @@ $ sftploy --exclude="*.jpg" --exclude="*.png" --exclude="node_modules/**"
 }
 ```
 
+### `concurrency`
+
+The number of connections used to upload files in parallel.
+
+Default: `4`
+
 ## Changelog
 
 - 0.0.3

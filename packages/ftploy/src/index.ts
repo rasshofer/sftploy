@@ -11,7 +11,7 @@ export type FtployResult = DeployResult;
 
 export function ftploy(options: FtployOptions): Promise<FtployResult> {
   const port = options.secure === 'implicit' ? 990 : 21;
-  return deploy({ port, ...options }, async (options) => {
+  return deploy({ port, concurrency: 2, ...options }, async (options) => {
     const client = new Client();
     try {
       await client.access({

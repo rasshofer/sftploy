@@ -140,6 +140,12 @@ $ ftploy --exclude="*.jpg" --exclude="*.png" --exclude="node_modules/**"
 }
 ```
 
+### `concurrency`
+
+The number of connections used to upload files in parallel. Many FTP servers limit the number of connections per user, so lower it to `1` in case of connection errors.
+
+Default: `2`
+
 ## Changelog
 
 - 0.0.4

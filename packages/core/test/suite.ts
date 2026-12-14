@@ -129,6 +129,12 @@ export function integrationSuite<T extends DeployOptions>(server: Server<T>) {
       });
     });
 
+    test('uploads over several connections', async () => {
+      const remoteRoot = target();
+      await deploy({ localRoot: fixture(), remoteRoot, concurrency: 3 });
+      assert.equal(Object.keys(await remote.read(remoteRoot)).length, 5);
+    });
+
     test('fails with wrong credentials', async () => {
       await assert.rejects(
         deploy({

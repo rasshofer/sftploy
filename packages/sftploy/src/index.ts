@@ -10,7 +10,7 @@ export interface SftployOptions extends DeployOptions {
 export type SftployResult = DeployResult;
 
 export function sftploy(options: SftployOptions): Promise<SftployResult> {
-  return deploy({ port: 22, ...options }, async (options) => {
+  return deploy({ port: 22, concurrency: 4, ...options }, async (options) => {
     const client = new SftpClient();
     await client.connect({
       host: options.host,
