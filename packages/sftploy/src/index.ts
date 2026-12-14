@@ -50,4 +50,6 @@ export function sftploy(options: SftployOptions): Promise<SftployResult> {
   });
 }
 
+export type { ProgressEvent } from 'ploy-core';
+
 export default sftploy;

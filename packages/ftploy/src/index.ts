@@ -55,4 +55,6 @@ export function ftploy(options: FtployOptions): Promise<FtployResult> {
   });
 }
 
+export type { ProgressEvent } from 'ploy-core';
+
 export default ftploy;
