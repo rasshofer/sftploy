@@ -213,6 +213,68 @@ test('continues with fewer connections if a further one fails', async () => {
   assert.equal(result.files.length, 10);
 });
 
+test('retries the first connection after transient errors', async () => {
+  let attempts = 0;
+  const result = await deploy(
+    { host: 'example.com', localRoot: root, retryDelay: 1 },
+    async () => {
+      attempts += 1;
+      if (attempts < 3) {
+        throw connectionLost();
+      }
+      return fakeConnection().connection;
+    },
+  );
+  assert.equal(attempts, 3);
+  assert.equal(result.files.length, 2);
+});
+
+test('gives up connecting after the configured retries', async () => {
+  let attempts = 0;
+  await assert.rejects(
+    deploy(
+      { host: 'example.com', localRoot: root, retries: 2, retryDelay: 1 },
+      async () => {
+        attempts += 1;
+        throw connectionLost();
+      },
+    ),
+    /Connection lost before handshake/,
+  );
+  assert.equal(attempts, 3);
+});
+
+test('does not retry other connection errors', async () => {
+  let attempts = 0;
+  await assert.rejects(
+    deploy(
+      { host: 'example.com', localRoot: root, retryDelay: 1 },
+      async () => {
+        attempts += 1;
+        throw new Error('All configured authentication methods failed');
+      },
+    ),
+    /authentication methods failed/,
+  );
+  assert.equal(attempts, 1);
+});
+
+test('rejects invalid retry options', async () => {
+  for (const options of [
+    { retries: -1 },
+    { retries: 1.5 },
+    { retryDelay: -1 },
+    { retryDelay: NaN },
+  ]) {
+    await assert.rejects(
+      deploy({ host: 'example.com', localRoot: root, ...options }, async () => {
+        throw new Error('Should not connect');
+      }),
+      /Invalid retr/,
+    );
+  }
+});
+
 test('rejects an invalid concurrency', async () => {
   await assert.rejects(
     deploy(

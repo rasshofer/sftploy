@@ -1,5 +1,6 @@
 import { findStaleEntries, type RemoteEntry } from './clean.ts';
 import { collectFiles, remotePath, type LocalFile } from './files.ts';
+import { withRetry, type RetryOptions } from './retry.ts';
 
 export interface DeployOptions {
   host: string;
@@ -14,6 +15,16 @@ export interface DeployOptions {
   exclude?: string | string[];
   /** Number of connections used to upload files in parallel */
   concurrency?: number;
+  /**
+   * Number of retries when the server drops the connection while connecting,
+   * e.g. because too many connections are opened at once (default: 3)
+   */
+  retries?: number;
+  /**
+   * Delay before the first retry in milliseconds, doubled for each further
+   * one (default: 1000)
+   */
+  retryDelay?: number;
   /**
    * Removes remote files and directories that do not exist locally, except
    * for excluded ones (requires `files` to be a glob pattern)
@@ -64,8 +75,9 @@ export interface Connection {
 async function openConnections(
   count: number,
   connect: () => Promise<Connection>,
+  retry: RetryOptions,
 ): Promise<Connection[]> {
-  const connections = [await connect()];
+  const connections = [await withRetry(connect, retry)];
   while (connections.length < count) {
     try {
       connections.push(await connect());
@@ -137,6 +149,20 @@ export async function deploy<T extends DeployOptions>(
     throw new Error(`Invalid concurrency: ${options.concurrency}`);
   }
 
+  if (
+    options.retries !== undefined &&
+    !(Number.isInteger(options.retries) && options.retries >= 0)
+  ) {
+    throw new Error(`Invalid retries: ${options.retries}`);
+  }
+
+  if (
+    options.retryDelay !== undefined &&
+    !(Number.isFinite(options.retryDelay) && options.retryDelay >= 0)
+  ) {
+    throw new Error(`Invalid retry delay: ${options.retryDelay}`);
+  }
+
   if (options.delete && Array.isArray(options.files)) {
     throw new Error(
       'The delete option cannot be combined with a list of files, as everything else would be deleted.',
@@ -154,6 +180,7 @@ export async function deploy<T extends DeployOptions>(
       ? 1
       : Math.max(1, Math.min(options.concurrency ?? 1, files.length)),
     () => connect(options),
+    { retries: options.retries ?? 3, delay: options.retryDelay ?? 1000 },
   );
 
   let deleted: string[] = [];

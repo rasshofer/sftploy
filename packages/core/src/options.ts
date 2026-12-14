@@ -26,6 +26,16 @@ export const commonOptions = {
     type: 'number',
     description: 'Number of parallel connections for uploads',
   },
+  retries: {
+    type: 'number',
+    description:
+      'Number of retries when the server drops the connection while connecting (default: 3)',
+  },
+  retryDelay: {
+    type: 'number',
+    description:
+      'Milliseconds before the first retry, doubled for each further one (default: 1000)',
+  },
   delete: {
     type: 'boolean',
     description: 'Remove remote files that do not exist locally',

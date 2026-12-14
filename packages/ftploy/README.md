@@ -148,6 +148,18 @@ The number of connections used to upload files in parallel. They are opened one 
 
 Default: `2`
 
+### `retries`
+
+How often connecting is retried when the server drops the connection before the handshake, e.g. because too many connections are being opened at once. Other errors, such as failed authentication, are not retried.
+
+Default: `3`
+
+### `retryDelay`
+
+The delay before the first retry in milliseconds, which is doubled for each further one.
+
+Default: `1000`
+
 ### `delete`
 
 Whether FTPloy shall remove remote files and directories within `remoteRoot` that don’t exist locally (anymore), e.g. assets of a previous build. Files matching `exclude` (and files not matching `files`) are kept, so `exclude` can be used to protect files that are only on the server, like user uploads. Stale files are removed after all uploads finished.
@@ -183,6 +195,7 @@ When using the API, pass an `onProgress` callback instead, which receives an obj
 ## Changelog
 
 - 1.1.0
+  - Retry connecting when the server drops the connection before the handshake (`retries`, `retryDelay`)
   - Open the connections for parallel uploads one after another, and continue with fewer connections if the server refuses further ones
 - 1.0.0
   - Rewrite in TypeScript, published as an ES module including type definitions
