@@ -55,25 +55,25 @@ export interface Connection {
   close(): Promise<void>;
 }
 
+/**
+ * Opens the connections one after another, as servers tend to drop
+ * connections when too many are being opened at once. Only the first one is
+ * required, the deployment continues with fewer connections if any further
+ * one fails.
+ */
 async function openConnections(
   count: number,
   connect: () => Promise<Connection>,
 ): Promise<Connection[]> {
-  const results = await Promise.allSettled(
-    Array.from({ length: count }, connect),
-  );
-  const rejected = results.find((result) => result.status === 'rejected');
-  if (rejected) {
-    await Promise.allSettled(
-      results.map((result) =>
-        result.status === 'fulfilled' ? result.value.close() : undefined,
-      ),
-    );
-    throw rejected.reason;
+  const connections = [await connect()];
+  while (connections.length < count) {
+    try {
+      connections.push(await connect());
+    } catch {
+      break;
+    }
   }
-  return results.map(
-    (result) => (result as PromiseFulfilledResult<Connection>).value,
-  );
+  return connections;
 }
 
 /** Each connection uploads the next pending file until none are left */

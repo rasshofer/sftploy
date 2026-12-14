@@ -139,7 +139,7 @@ $ sftploy --exclude="*.jpg" --exclude="*.png" --exclude="node_modules/**"
 
 ### `concurrency`
 
-The number of connections used to upload files in parallel.
+The number of connections used to upload files in parallel. They are opened one after another, and if the server refuses any but the first, the remaining files are uploaded over the connections that are already open.
 
 Default: `4`
 
@@ -177,6 +177,8 @@ When using the API, pass an `onProgress` callback instead, which receives an obj
 
 ## Changelog
 
+- 1.1.0
+  - Open the connections for parallel uploads one after another, and continue with fewer connections if the server refuses further ones
 - 1.0.0
   - Rewrite in TypeScript, published as an ES module including type definitions
   - Require Node.js 22.22.2+, 24.15.0+ or 26+

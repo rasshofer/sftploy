@@ -166,27 +166,51 @@ test('stops uploading after a failed upload', async () => {
   assert.equal(closed, 2);
 });
 
-test('closes open connections if another one fails to connect', async () => {
+const connectionLost = () =>
+  new Error('getConnection: Connection lost before handshake');
+
+test('opens connections one after another', async () => {
+  let opening = 0;
+  let maximum = 0;
+  await deploy(
+    { host: 'example.com', localRoot: manyFiles(), concurrency: 4 },
+    async () => {
+      opening += 1;
+      maximum = Math.max(maximum, opening);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      opening -= 1;
+      return fakeConnection().connection;
+    },
+  );
+  assert.equal(maximum, 1);
+});
+
+test('continues with fewer connections if a further one fails', async () => {
   let attempts = 0;
   let closed = 0;
-  await assert.rejects(
-    deploy(
-      { host: 'example.com', localRoot: manyFiles(), concurrency: 3 },
-      async () => {
-        attempts += 1;
-        if (attempts === 2) {
-          throw new Error('Too many connections');
-        }
-        return fakeConnection({
-          close: async () => {
-            closed += 1;
-          },
-        }).connection;
-      },
-    ),
-    /Too many connections/,
+  const uploaded: string[] = [];
+  const result = await deploy(
+    { host: 'example.com', localRoot: manyFiles(), concurrency: 4 },
+    async () => {
+      attempts += 1;
+      if (attempts === 3) {
+        throw connectionLost();
+      }
+      return fakeConnection({
+        upload: async (_localPath, remotePath) => {
+          uploaded.push(remotePath);
+        },
+        close: async () => {
+          closed += 1;
+        },
+      }).connection;
+    },
   );
+  // No further connections are attempted after one failed
+  assert.equal(attempts, 3);
   assert.equal(closed, 2);
+  assert.equal(uploaded.length, 10);
+  assert.equal(result.files.length, 10);
 });
 
 test('rejects an invalid concurrency', async () => {
