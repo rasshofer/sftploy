@@ -57,6 +57,15 @@ test('uses an explicit list of files as is', async () => {
   assert.deepEqual(relative(result.files), ['index.html']);
 });
 
+test('includes the parents of explicitly listed files', async () => {
+  const result = await collectFiles({
+    files: ['img/icons/logo.svg'],
+    localRoot: root,
+  });
+  assert.deepEqual(result.directories, ['img', 'img/icons']);
+  assert.deepEqual(relative(result.files), ['img/icons/logo.svg']);
+});
+
 test('builds remote paths', () => {
   assert.equal(remotePath('/www/', 'css/style.css'), '/www/css/style.css');
   assert.equal(remotePath('/', ''), '/');

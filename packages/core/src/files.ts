@@ -34,23 +34,29 @@ export async function collectFiles({
         expandDirectories: false,
       });
 
-  const directories: string[] = [];
+  const directories = new Set<string>();
   const uploads: LocalFile[] = [];
 
   for (const entry of entries) {
     const local = path.resolve(root, entry);
     const relative = toPosix(path.relative(root, local));
     if ((await stat(local)).isDirectory()) {
-      directories.push(relative);
+      directories.add(relative);
     } else {
       uploads.push({ local, relative });
+    }
+    // Explicitly listed files may be nested in directories that are not listed
+    for (
+      let parent = path.posix.dirname(relative);
+      parent !== '.';
+      parent = path.posix.dirname(parent)
+    ) {
+      directories.add(parent);
     }
   }
 
   // Parents have to exist before their children are created
-  directories.sort();
-
-  return { directories, files: uploads };
+  return { directories: [...directories].sort(), files: uploads };
 }
 
 export const remotePath = (remoteRoot: string, relative: string) =>

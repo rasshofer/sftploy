@@ -116,6 +116,19 @@ export function integrationSuite<T extends DeployOptions>(server: Server<T>) {
       ]);
     });
 
+    test('creates the parents of explicitly listed files', async () => {
+      const remoteRoot = target();
+      await deploy({
+        localRoot: fixture(),
+        remoteRoot,
+        files: ['img/icons/logo.svg', 'index.html'],
+      });
+      assert.deepEqual(await remote.read(remoteRoot), {
+        'img/icons/logo.svg': '<svg></svg>',
+        'index.html': '<h1>Hello</h1>',
+      });
+    });
+
     test('fails with wrong credentials', async () => {
       await assert.rejects(
         deploy({
