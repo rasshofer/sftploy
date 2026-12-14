@@ -30,4 +30,8 @@ export const commonOptions = {
     type: 'boolean',
     description: 'Remove remote files that do not exist locally',
   },
+  dryRun: {
+    type: 'boolean',
+    description: 'Show what would be uploaded and deleted without doing it',
+  },
 } satisfies OptionSpecs;

@@ -165,6 +165,26 @@ export function integrationSuite<T extends DeployOptions>(server: Server<T>) {
       );
     });
 
+    test('changes nothing during a dry run', async () => {
+      const localRoot = fixture();
+      const remoteRoot = target();
+      await deploy({ localRoot, remoteRoot });
+      rmSync(path.join(localRoot, 'index.html'));
+      writeFileSync(path.join(localRoot, 'new.html'), '<h1>New</h1>');
+      const result = await deploy({
+        localRoot,
+        remoteRoot,
+        delete: true,
+        dryRun: true,
+      });
+      assert.equal(result.dryRun, true);
+      assert.ok(result.files.includes('new.html'));
+      assert.deepEqual(result.deleted, ['index.html']);
+      const files = await remote.read(remoteRoot);
+      assert.equal(files['index.html'], '<h1>Hello</h1>');
+      assert.equal(files['new.html'], undefined);
+    });
+
     test('fails with wrong credentials', async () => {
       await assert.rejects(
         deploy({

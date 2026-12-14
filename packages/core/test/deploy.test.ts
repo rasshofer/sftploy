@@ -293,3 +293,32 @@ test('refuses to delete when files is a list', async () => {
     /cannot be combined with a list of files/,
   );
 });
+
+test('changes nothing during a dry run', async () => {
+  const remote = new Map<string, 'file' | 'directory'>([
+    ['/www', 'directory'],
+    ['/www/old.html', 'file'],
+  ]);
+  let connections = 0;
+  const { log, connection } = fakeConnection({}, remote);
+  const result = await deploy(
+    {
+      host: 'example.com',
+      localRoot: manyFiles(),
+      remoteRoot: '/www',
+      concurrency: 4,
+      delete: true,
+      dryRun: true,
+    },
+    async () => {
+      connections += 1;
+      return connection;
+    },
+  );
+  assert.equal(result.dryRun, true);
+  assert.equal(result.files.length, 10);
+  assert.deepEqual(result.deleted, ['old.html']);
+  assert.equal(connections, 1);
+  assert.deepEqual(log, ['close']);
+  assert.deepEqual([...remote.keys()], ['/www', '/www/old.html']);
+});

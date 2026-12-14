@@ -1,5 +1,5 @@
 import { findStaleEntries, type RemoteEntry } from './clean.ts';
-import { collectFiles, remotePath } from './files.ts';
+import { collectFiles, remotePath, type LocalFile } from './files.ts';
 
 export interface DeployOptions {
   host: string;
@@ -19,6 +19,8 @@ export interface DeployOptions {
    * for excluded ones (requires `files` to be a glob pattern)
    */
   delete?: boolean;
+  /** Only determines what would be uploaded and deleted */
+  dryRun?: boolean;
 }
 
 export interface DeployResult {
@@ -26,6 +28,8 @@ export interface DeployResult {
   files: string[];
   /** Removed remote files and directories (directories end with a slash) */
   deleted: string[];
+  /** Whether nothing was actually changed */
+  dryRun: boolean;
 }
 
 /** A connection to the remote server, implemented per protocol */
@@ -64,6 +68,36 @@ async function openConnections(
   );
 }
 
+/** Each connection uploads the next pending file until none are left */
+async function uploadFiles(
+  connections: Connection[],
+  files: LocalFile[],
+  remoteRoot: string,
+): Promise<void> {
+  let next = 0;
+  let failed = false;
+  const results = await Promise.allSettled(
+    connections.map(async (connection) => {
+      while (!failed && next < files.length) {
+        const file = files[next++]!;
+        try {
+          await connection.upload(
+            file.local,
+            remotePath(remoteRoot, file.relative),
+          );
+        } catch (error) {
+          failed = true;
+          throw error;
+        }
+      }
+    }),
+  );
+  const rejected = results.find((result) => result.status === 'rejected');
+  if (rejected) {
+    throw rejected.reason;
+  }
+}
+
 export async function deploy<T extends DeployOptions>(
   opts: T,
   connect: (options: T) => Promise<Connection>,
@@ -100,42 +134,29 @@ export async function deploy<T extends DeployOptions>(
   }
 
   const { directories, files } = await collectFiles(options);
+  const local = {
+    directories,
+    files: files.map((file) => file.relative),
+  };
+  // A dry run only needs one connection to look for stale files
   const connections = await openConnections(
-    Math.max(1, Math.min(options.concurrency ?? 1, files.length)),
+    options.dryRun
+      ? 1
+      : Math.max(1, Math.min(options.concurrency ?? 1, files.length)),
     () => connect(options),
   );
 
-  const deleted: string[] = [];
+  let deleted: string[] = [];
 
   try {
     const [first] = connections;
     const remoteRoot = first!.resolve(options.remoteRoot);
-    for (const directory of ['', ...directories]) {
-      await first!.ensureDir(remotePath(remoteRoot, directory));
-    }
 
-    // Each connection uploads the next pending file until none are left
-    let next = 0;
-    let failed = false;
-    const results = await Promise.allSettled(
-      connections.map(async (connection) => {
-        while (!failed && next < files.length) {
-          const file = files[next++]!;
-          try {
-            await connection.upload(
-              file.local,
-              remotePath(remoteRoot, file.relative),
-            );
-          } catch (error) {
-            failed = true;
-            throw error;
-          }
-        }
-      }),
-    );
-    const rejected = results.find((result) => result.status === 'rejected');
-    if (rejected) {
-      throw rejected.reason;
+    if (!options.dryRun) {
+      for (const directory of ['', ...directories]) {
+        await first!.ensureDir(remotePath(remoteRoot, directory));
+      }
+      await uploadFiles(connections, files, remoteRoot);
     }
 
     // Stale entries are only removed once everything has been uploaded
@@ -143,15 +164,19 @@ export async function deploy<T extends DeployOptions>(
       const stale = await findStaleEntries(first!, remoteRoot, {
         files: options.files as string,
         exclude: options.exclude,
-        local: new Set([...directories, ...files.map((file) => file.relative)]),
+        local: new Set([...local.directories, ...local.files]),
       });
-      for (const file of stale.files) {
-        await first!.removeFile(remotePath(remoteRoot, file));
-        deleted.push(file);
-      }
-      for (const directory of stale.directories) {
-        await first!.removeDir(remotePath(remoteRoot, directory));
-        deleted.push(`${directory}/`);
+      deleted = [
+        ...stale.files,
+        ...stale.directories.map((directory) => `${directory}/`),
+      ];
+      if (!options.dryRun) {
+        for (const file of stale.files) {
+          await first!.removeFile(remotePath(remoteRoot, file));
+        }
+        for (const directory of stale.directories) {
+          await first!.removeDir(remotePath(remoteRoot, directory));
+        }
       }
     }
   } catch (error) {
@@ -164,5 +189,5 @@ export async function deploy<T extends DeployOptions>(
   }
   await Promise.all(connections.map((connection) => connection.close()));
 
-  return { directories, files: files.map((file) => file.relative), deleted };
+  return { ...local, deleted, dryRun: !!options.dryRun };
 }

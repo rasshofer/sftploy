@@ -13,7 +13,12 @@ const config: CliConfig<never> = {
     secure: { type: 'string', description: 'Use TLS', flagValue: 'true' },
   },
   needsPassword: () => false,
-  deploy: async () => ({ directories: [], files: [], deleted: [] }),
+  deploy: async () => ({
+    directories: [],
+    files: [],
+    deleted: [],
+    dryRun: false,
+  }),
 };
 
 test('lists all options in the help', () => {

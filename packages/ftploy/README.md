@@ -158,6 +158,16 @@ Default: `false`
 $ ftploy --delete --exclude="uploads/**"
 ```
 
+### `dryRun`
+
+Lists the files that would be uploaded and (with `delete`) the files that would be removed, without changing anything on the server. A connection is still established to check the credentials and to look for stale files.
+
+Default: `false`
+
+```shell
+$ ftploy --delete --dry-run
+```
+
 ## Changelog
 
 - 0.0.4

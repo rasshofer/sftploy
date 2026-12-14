@@ -76,7 +76,24 @@ export async function runCli<T extends DeployOptions>(
       });
     }
 
-    const { files, deleted } = await config.deploy(options as T);
+    const { files, deleted, dryRun } = await config.deploy(options as T);
+
+    if (dryRun) {
+      for (const file of files) {
+        console.log(`${styleText('green', '+')} ${file}`);
+      }
+      for (const entry of deleted) {
+        console.log(`${styleText('red', '-')} ${entry}`);
+      }
+      console.log(
+        styleText(
+          'yellow',
+          `Dry run: ${files.length} file${files.length === 1 ? '' : 's'} would be uploaded, ${deleted.length} deleted. Nothing was changed.`,
+        ),
+      );
+      return;
+    }
+
     const summary = [
       `${files.length} file${files.length === 1 ? '' : 's'} uploaded`,
       ...(deleted.length ? [`${deleted.length} deleted`] : []),
