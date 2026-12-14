@@ -182,6 +182,23 @@ When using the API, pass an `onProgress` callback instead, which receives an obj
 
 ## Changelog
 
+- 1.0.0
+  - Rewrite in TypeScript, published as an ES module including type definitions
+  - Require Node.js 22.22.2+, 24.15.0+ or 26+
+  - Replace the unmaintained `jsftp` with `basic-ftp`
+  - Remove dependencies with known vulnerabilities (`nconf`, `inquirer`, `glob`, …)
+  - Upload files over several connections in parallel (`concurrency`)
+  - Add `delete` option to remove stale remote files
+  - Add `dryRun` option
+  - Add progress output (`onProgress`, `--verbose`)
+  - Add `--help` and `--version`
+  - Add `secure` option for FTPS
+  - Create parent directories of explicitly listed files
+  - Validate the port and other numeric options
+  - The returned promise resolves with the uploaded files, created directories and deleted entries
+  - Environment variables now take precedence over `ftploy.json`
+  - Relative `remoteRoot` paths are no longer resolved against the local working directory
+  - Parameters may be passed in kebab case
 - 0.0.4
   - Create remote root directory as well in case it does not exist yet
   - Update dependencies
