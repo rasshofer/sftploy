@@ -53,9 +53,13 @@ export async function deploy<T extends DeployOptions>(
         remotePath(remoteRoot, file.relative),
       );
     }
-  } finally {
-    await connection.close();
+  } catch (error) {
+    // Closing a broken connection may fail as well, but the original error is
+    // the one that matters
+    await connection.close().catch(() => {});
+    throw error;
   }
+  await connection.close();
 
   return { directories, files: files.map((file) => file.relative) };
 }
