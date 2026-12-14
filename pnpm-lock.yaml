@@ -198,6 +198,9 @@ importers:
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
+      prettier:
+        specifier: ^3.10.2
+        version: 3.10.2
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -424,6 +427,11 @@ packages:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
 
+  prettier@3.10.2:
+    resolution: {integrity: sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==}
+    engines: {node: '>=14'}
+    hasBin: true
+
   readable-stream@3.6.2:
     resolution: {integrity: sha512-9u/sniCrY3D5WdsERHzHE4G2YCXqoG5FTHUiCC4SIbr6XcLZBY05ya9EKjYek9O5xOAwjGq+1JdGBAS7Q9ScoA==}
     engines: {node: '>= 6'}
@@ -626,6 +634,8 @@ snapshots:
     optional: true
 
   picomatch@4.0.7: {}
+
+  prettier@3.10.2: {}
 
   readable-stream@3.6.2:
     dependencies:

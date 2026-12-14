@@ -124,22 +124,19 @@ $ sftploy --exclude=*.jpg --exclude=*.png --exclude=node_modules/**/*
 
 ```json
 {
-  "exclude": [
-    "*.jpg",
-    "*.png"
-  ]
+  "exclude": ["*.jpg", "*.png"]
 }
 ```
 
 ## Changelog
 
-* 0.0.3
-  * Include dot files during deployments
-* 0.0.2
-  * Add shebang
-  * Update dependencies
-* 0.0.1
-  * Initial version
+- 0.0.3
+  - Include dot files during deployments
+- 0.0.2
+  - Add shebang
+  - Update dependencies
+- 0.0.1
+  - Initial version
 
 ## License
 
@@ -147,7 +144,6 @@ Copyright (c) 2016 [Thomas Rasshofer](http://thomasrasshofer.com/)
 Licensed under the MIT license.
 
 See LICENSE for more info.
-
 
 ## Contributors
 
