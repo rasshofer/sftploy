@@ -5,7 +5,7 @@
 [![CI](https://github.com/rasshofer/sftploy/actions/workflows/ci.yml/badge.svg)](https://github.com/rasshofer/sftploy/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/sftploy.svg)](https://www.npmjs.com/package/sftploy)
 
-(Check out [ftploy](https://www.npmjs.com/package/ftploy) for FTP deployments.)
+(Check out [ftploy](https://www.npmjs.com/package/ftploy) for FTP deployments. Both are developed in [one repository](https://github.com/rasshofer/sftploy).)
 
 ## Requirements
 
@@ -21,22 +21,24 @@ npm install --save-dev sftploy
 import { sftploy } from 'sftploy';
 
 try {
-  const { files } = await sftploy({
+  const { files, deleted } = await sftploy({
     username: 'john',
     password: 'abc123',
     host: 'example.com',
     port: 22,
     localRoot: './build',
     remoteRoot: '/www/example.com/',
-    exclude: ['.git/**'],
+    exclude: ['.git/**', 'uploads/**'],
+    delete: true,
+    onProgress: ({ type, path }) => console.log(type, path),
   });
-  console.log(`Deployed ${files.length} files.`);
+  console.log(`Deployed ${files.length} files, deleted ${deleted.length}.`);
 } catch (error) {
   console.error('Deployment failed.', error);
 }
 ```
 
-The package ships TypeScript types (`SftployOptions`, `SftployResult`).
+`sftploy()` resolves with the uploaded `files`, the created `directories` and the `deleted` entries (all relative to `remoteRoot`). The package ships TypeScript types (`SftployOptions`, `SftployResult`, `ProgressEvent`).
 
 ## CLI
 

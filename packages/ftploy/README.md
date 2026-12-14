@@ -2,10 +2,10 @@
 
 > A simple (CLI) tool to deploy stuff via FTP
 
-[![CI](https://github.com/rasshofer/ftploy/actions/workflows/ci.yml/badge.svg)](https://github.com/rasshofer/ftploy/actions/workflows/ci.yml)
+[![CI](https://github.com/rasshofer/sftploy/actions/workflows/ci.yml/badge.svg)](https://github.com/rasshofer/sftploy/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/ftploy.svg)](https://www.npmjs.com/package/ftploy)
 
-(Check out [sftploy](https://www.npmjs.com/package/sftploy) for SFTP deployments.)
+(Check out [sftploy](https://www.npmjs.com/package/sftploy) for SFTP deployments. Both are developed in [one repository](https://github.com/rasshofer/sftploy).)
 
 ## Requirements
 
@@ -21,7 +21,7 @@ npm install --save-dev ftploy
 import { ftploy } from 'ftploy';
 
 try {
-  const { files } = await ftploy({
+  const { files, deleted } = await ftploy({
     username: 'john',
     password: 'abc123',
     host: 'example.com',
@@ -29,15 +29,17 @@ try {
     secure: true,
     localRoot: './build',
     remoteRoot: '/www/example.com/',
-    exclude: ['.git/**'],
+    exclude: ['.git/**', 'uploads/**'],
+    delete: true,
+    onProgress: ({ type, path }) => console.log(type, path),
   });
-  console.log(`Deployed ${files.length} files.`);
+  console.log(`Deployed ${files.length} files, deleted ${deleted.length}.`);
 } catch (error) {
   console.error('Deployment failed.', error);
 }
 ```
 
-The package ships TypeScript types (`FtployOptions`, `FtployResult`).
+`ftploy()` resolves with the uploaded `files`, the created `directories` and the `deleted` entries (all relative to `remoteRoot`). The package ships TypeScript types (`FtployOptions`, `FtployResult`, `ProgressEvent`).
 
 ## CLI
 
