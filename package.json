@@ -8,7 +8,9 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "lint": "prettier --check . && pnpm run typecheck",
-    "test": "pnpm run lint && node --test"
+    "test": "pnpm run lint && node --test \"packages/*/test/*.test.ts\"",
+    "test:servers": "scripts/test-servers.sh",
+    "test:integration": "NODE_EXTRA_CA_CERTS=.test-servers/cert.pem node --test \"packages/*/test/*.integration.ts\""
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

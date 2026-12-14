@@ -4,7 +4,8 @@
   "description": "Shared code of sftploy and ftploy, bundled into both packages",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./test/suite.ts"
   },
   "dependencies": {
     "@inquirer/password": "^6.0.0",

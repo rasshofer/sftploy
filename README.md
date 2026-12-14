@@ -19,6 +19,14 @@ pnpm test
 pnpm run build
 ```
 
+The integration tests run against SFTP, FTP and FTPS servers in Docker:
+
+```shell
+pnpm run test:servers
+pnpm run test:integration
+docker compose down
+```
+
 ## License
 
 Copyright (c) 2016 [Thomas Rasshofer](https://thomasrasshofer.com/)  

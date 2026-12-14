@@ -1,0 +1,32 @@
+# Servers for the integration tests (see scripts/test-servers.sh)
+services:
+  sftp:
+    image: atmoz/sftp
+    platform: linux/amd64
+    command: test:test:::upload
+    ports:
+      - 2222:22
+  ftp:
+    image: delfer/alpine-ftp-server
+    environment:
+      USERS: test|test
+      ADDRESS: 127.0.0.1
+      MIN_PORT: 21000
+      MAX_PORT: 21010
+    ports:
+      - 2121:21
+      - 21000-21010:21000-21010
+  ftps:
+    image: delfer/alpine-ftp-server
+    environment:
+      USERS: test|test
+      ADDRESS: 127.0.0.1
+      MIN_PORT: 21100
+      MAX_PORT: 21110
+      TLS_CERT: /tls/cert.pem
+      TLS_KEY: /tls/key.pem
+    volumes:
+      - ./.test-servers:/tls:ro
+    ports:
+      - 2122:21
+      - 21100-21110:21100-21110
