@@ -322,3 +322,27 @@ test('changes nothing during a dry run', async () => {
   assert.deepEqual(log, ['close']);
   assert.deepEqual([...remote.keys()], ['/www', '/www/old.html']);
 });
+
+test('reports progress', async () => {
+  const remote = new Map<string, 'file' | 'directory'>([
+    ['/www', 'directory'],
+    ['/www/old', 'directory'],
+    ['/www/old/old.html', 'file'],
+  ]);
+  const events: string[] = [];
+  await deploy(
+    {
+      host: 'example.com',
+      localRoot: root,
+      remoteRoot: '/www',
+      delete: true,
+      onProgress: ({ type, path }) => events.push(`${type} ${path}`),
+    },
+    async () => fakeConnection({}, remote).connection,
+  );
+  assert.deepEqual(events.slice(0, 2).sort(), [
+    'upload css/style.css',
+    'upload index.html',
+  ]);
+  assert.deepEqual(events.slice(2), ['delete old/old.html', 'delete old/']);
+});

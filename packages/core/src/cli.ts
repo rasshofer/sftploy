@@ -1,7 +1,7 @@
 import { styleText } from 'node:util';
 import password from '@inquirer/password';
 import { kebabCase, loadOptions, type OptionSpecs } from './config.ts';
-import type { DeployOptions, DeployResult } from './deploy.ts';
+import type { DeployOptions, DeployResult, ProgressEvent } from './deploy.ts';
 
 export interface CliConfig<T extends DeployOptions> {
   /** Package name, also used for the config file and environment variables */
@@ -59,10 +59,11 @@ export async function runCli<T extends DeployOptions>(
   }
 
   try {
-    const options = loadOptions(config.options, {
+    const { verbose, ...rest } = loadOptions(config.options, {
       name: config.name,
       argv,
-    }) as Partial<T>;
+    });
+    const options = rest as Partial<T>;
 
     if (!options.host) {
       throw new Error('No host provided.');
@@ -76,14 +77,24 @@ export async function runCli<T extends DeployOptions>(
       });
     }
 
-    const { files, deleted, dryRun } = await config.deploy(options as T);
+    const log = ({ type, path }: ProgressEvent) =>
+      console.log(
+        type === 'upload'
+          ? `${styleText('green', '+')} ${path}`
+          : `${styleText('red', '-')} ${path}`,
+      );
+
+    const { files, deleted, dryRun } = await config.deploy({
+      ...options,
+      onProgress: verbose ? log : undefined,
+    } as T);
 
     if (dryRun) {
       for (const file of files) {
-        console.log(`${styleText('green', '+')} ${file}`);
+        log({ type: 'upload', path: file });
       }
       for (const entry of deleted) {
-        console.log(`${styleText('red', '-')} ${entry}`);
+        log({ type: 'delete', path: entry });
       }
       console.log(
         styleText(

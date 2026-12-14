@@ -30,6 +30,10 @@ export const commonOptions = {
     type: 'boolean',
     description: 'Remove remote files that do not exist locally',
   },
+  verbose: {
+    type: 'boolean',
+    description: 'Show each uploaded and deleted file',
+  },
   dryRun: {
     type: 'boolean',
     description: 'Show what would be uploaded and deleted without doing it',

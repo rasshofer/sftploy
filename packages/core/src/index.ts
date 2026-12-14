@@ -6,6 +6,7 @@ export {
   type Connection,
   type DeployOptions,
   type DeployResult,
+  type ProgressEvent,
 } from './deploy.ts';
 export { collectFiles, remotePath, type LocalFile } from './files.ts';
 export { commonOptions } from './options.ts';

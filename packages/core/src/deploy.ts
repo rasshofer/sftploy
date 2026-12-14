@@ -21,6 +21,14 @@ export interface DeployOptions {
   delete?: boolean;
   /** Only determines what would be uploaded and deleted */
   dryRun?: boolean;
+  /** Called after each uploaded or deleted file and directory */
+  onProgress?: (event: ProgressEvent) => void;
+}
+
+export interface ProgressEvent {
+  type: 'upload' | 'delete';
+  /** Path relative to `remoteRoot` (directories end with a slash) */
+  path: string;
 }
 
 export interface DeployResult {
@@ -73,6 +81,7 @@ async function uploadFiles(
   connections: Connection[],
   files: LocalFile[],
   remoteRoot: string,
+  onProgress?: (event: ProgressEvent) => void,
 ): Promise<void> {
   let next = 0;
   let failed = false;
@@ -85,6 +94,7 @@ async function uploadFiles(
             file.local,
             remotePath(remoteRoot, file.relative),
           );
+          onProgress?.({ type: 'upload', path: file.relative });
         } catch (error) {
           failed = true;
           throw error;
@@ -156,7 +166,7 @@ export async function deploy<T extends DeployOptions>(
       for (const directory of ['', ...directories]) {
         await first!.ensureDir(remotePath(remoteRoot, directory));
       }
-      await uploadFiles(connections, files, remoteRoot);
+      await uploadFiles(connections, files, remoteRoot, options.onProgress);
     }
 
     // Stale entries are only removed once everything has been uploaded
@@ -173,9 +183,11 @@ export async function deploy<T extends DeployOptions>(
       if (!options.dryRun) {
         for (const file of stale.files) {
           await first!.removeFile(remotePath(remoteRoot, file));
+          options.onProgress?.({ type: 'delete', path: file });
         }
         for (const directory of stale.directories) {
           await first!.removeDir(remotePath(remoteRoot, directory));
+          options.onProgress?.({ type: 'delete', path: `${directory}/` });
         }
       }
     }

@@ -163,6 +163,16 @@ Default: `false`
 $ sftploy --delete --dry-run
 ```
 
+### `verbose` (CLI only)
+
+Lists each file and directory as soon as it’s been uploaded or deleted.
+
+```shell
+$ sftploy --verbose
+```
+
+When using the API, pass an `onProgress` callback instead, which receives an object with `type` (`upload` or `delete`) and the `path` relative to `remoteRoot`.
+
 ## Changelog
 
 - 0.0.3
