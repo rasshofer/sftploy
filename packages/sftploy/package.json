@@ -44,6 +44,7 @@
   },
   "dependencies": {
     "@inquirer/password": "^6.0.0",
+    "picomatch": "^4.0.7",
     "ssh2-sftp-client": "^13.0.1",
     "tinyglobby": "^0.2.17"
   },

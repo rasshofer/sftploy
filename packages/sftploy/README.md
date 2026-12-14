@@ -141,6 +141,18 @@ The number of connections used to upload files in parallel.
 
 Default: `4`
 
+### `delete`
+
+Whether SFTPloy shall remove remote files and directories within `remoteRoot` that don’t exist locally (anymore), e.g. assets of a previous build. Files matching `exclude` (and files not matching `files`) are kept, so `exclude` can be used to protect files that are only on the server, like user uploads. Stale files are removed after all uploads finished.
+
+`delete` can’t be combined with an array of files within the `files` option.
+
+Default: `false`
+
+```shell
+$ sftploy --delete --exclude="uploads/**"
+```
+
 ## Changelog
 
 - 0.0.3

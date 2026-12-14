@@ -7,7 +7,7 @@ export interface OptionSpec {
    * `patterns` accepts several values, a single one is passed on as a glob
    * pattern and several ones as a list
    */
-  type: 'string' | 'number' | 'patterns';
+  type: 'string' | 'number' | 'boolean' | 'patterns';
   description: string;
   /** Value used when the option is passed as a flag without a value */
   flagValue?: string;
@@ -33,9 +33,10 @@ function fromArgs(specs: OptionSpecs, argv: string[]) {
     };
     options[key] = definition;
     options[kebabCase(key)] = definition;
-    if (spec.flagValue !== undefined) {
-      flags.set(`--${key}`, spec.flagValue);
-      flags.set(`--${kebabCase(key)}`, spec.flagValue);
+    const flagValue = spec.type === 'boolean' ? 'true' : spec.flagValue;
+    if (flagValue !== undefined) {
+      flags.set(`--${key}`, flagValue);
+      flags.set(`--${kebabCase(key)}`, flagValue);
     }
   }
   const { values } = parseArgs({
@@ -98,6 +99,16 @@ function convert(key: string, spec: OptionSpec, value: RawValue): unknown {
       }
       return number;
     }
+    case 'boolean':
+      if (['true', '1'].includes(String(value).toLowerCase())) {
+        return true;
+      }
+      if (['false', '0'].includes(String(value).toLowerCase())) {
+        return false;
+      }
+      throw new Error(
+        `Invalid value for "${key}": ${String(value)} (expected true or false)`,
+      );
     case 'patterns':
       return Array.isArray(value) && value.length === 1 ? value[0] : value;
     default:

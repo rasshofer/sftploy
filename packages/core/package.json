@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@inquirer/password": "^6.0.0",
+    "picomatch": "^4.0.7",
     "tinyglobby": "^0.2.17"
   }
 }

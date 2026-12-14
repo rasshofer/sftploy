@@ -13,7 +13,7 @@ const config: CliConfig<never> = {
     secure: { type: 'string', description: 'Use TLS', flagValue: 'true' },
   },
   needsPassword: () => false,
-  deploy: async () => ({ directories: [], files: [] }),
+  deploy: async () => ({ directories: [], files: [], deleted: [] }),
 };
 
 test('lists all options in the help', () => {
@@ -23,5 +23,6 @@ test('lists all options in the help', () => {
   assert.match(text, /--port <number> +Port to connect to/);
   assert.match(text, /--remote-root <value> +Remote directory/);
   assert.match(text, /--secure \[<value>\] +Use TLS/);
+  assert.match(text, /--delete +Remove remote files/);
   assert.match(text, /-v, --version +Show the version/);
 });

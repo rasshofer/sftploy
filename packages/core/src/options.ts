@@ -26,4 +26,8 @@ export const commonOptions = {
     type: 'number',
     description: 'Number of parallel connections for uploads',
   },
+  delete: {
+    type: 'boolean',
+    description: 'Remove remote files that do not exist locally',
+  },
 } satisfies OptionSpecs;

@@ -28,6 +28,7 @@ async function connect(): Promise<Remote> {
   };
   return {
     read: (directory) => read(directory),
+    exists: async (remotePath) => !!(await client.exists(remotePath)),
     close: async () => {
       await client.end();
     },

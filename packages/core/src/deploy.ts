@@ -1,3 +1,4 @@
+import { findStaleEntries, type RemoteEntry } from './clean.ts';
 import { collectFiles, remotePath } from './files.ts';
 
 export interface DeployOptions {
@@ -13,11 +14,18 @@ export interface DeployOptions {
   exclude?: string | string[];
   /** Number of connections used to upload files in parallel */
   concurrency?: number;
+  /**
+   * Removes remote files and directories that do not exist locally, except
+   * for excluded ones (requires `files` to be a glob pattern)
+   */
+  delete?: boolean;
 }
 
 export interface DeployResult {
   directories: string[];
   files: string[];
+  /** Removed remote files and directories (directories end with a slash) */
+  deleted: string[];
 }
 
 /** A connection to the remote server, implemented per protocol */
@@ -27,6 +35,11 @@ export interface Connection {
   /** Creates a directory including its parents unless it exists */
   ensureDir(remotePath: string): Promise<void>;
   upload(localPath: string, remotePath: string): Promise<void>;
+  /** Lists the contents of a directory */
+  list(remotePath: string): Promise<RemoteEntry[]>;
+  removeFile(remotePath: string): Promise<void>;
+  /** Removes an empty directory */
+  removeDir(remotePath: string): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -80,11 +93,19 @@ export async function deploy<T extends DeployOptions>(
     throw new Error(`Invalid concurrency: ${options.concurrency}`);
   }
 
+  if (options.delete && Array.isArray(options.files)) {
+    throw new Error(
+      'The delete option cannot be combined with a list of files, as everything else would be deleted.',
+    );
+  }
+
   const { directories, files } = await collectFiles(options);
   const connections = await openConnections(
     Math.max(1, Math.min(options.concurrency ?? 1, files.length)),
     () => connect(options),
   );
+
+  const deleted: string[] = [];
 
   try {
     const [first] = connections;
@@ -116,6 +137,23 @@ export async function deploy<T extends DeployOptions>(
     if (rejected) {
       throw rejected.reason;
     }
+
+    // Stale entries are only removed once everything has been uploaded
+    if (options.delete) {
+      const stale = await findStaleEntries(first!, remoteRoot, {
+        files: options.files as string,
+        exclude: options.exclude,
+        local: new Set([...directories, ...files.map((file) => file.relative)]),
+      });
+      for (const file of stale.files) {
+        await first!.removeFile(remotePath(remoteRoot, file));
+        deleted.push(file);
+      }
+      for (const directory of stale.directories) {
+        await first!.removeDir(remotePath(remoteRoot, directory));
+        deleted.push(`${directory}/`);
+      }
+    }
   } catch (error) {
     // Closing a broken connection may fail as well, but the original error is
     // the one that matters
@@ -126,5 +164,5 @@ export async function deploy<T extends DeployOptions>(
   }
   await Promise.all(connections.map((connection) => connection.close()));
 
-  return { directories, files: files.map((file) => file.relative) };
+  return { directories, files: files.map((file) => file.relative), deleted };
 }

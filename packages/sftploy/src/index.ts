@@ -31,6 +31,18 @@ export function sftploy(options: SftployOptions): Promise<SftployResult> {
       async upload(localPath, remotePath) {
         await client.fastPut(localPath, remotePath);
       },
+      async list(remotePath) {
+        return (await client.list(remotePath)).map((entry) => ({
+          name: entry.name,
+          isDirectory: entry.type === 'd',
+        }));
+      },
+      async removeFile(remotePath) {
+        await client.delete(remotePath);
+      },
+      async removeDir(remotePath) {
+        await client.rmdir(remotePath);
+      },
       async close() {
         await client.end();
       },

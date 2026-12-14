@@ -32,6 +32,18 @@ export function ftploy(options: FtployOptions): Promise<FtployResult> {
         async upload(localPath, remotePath) {
           await client.uploadFrom(localPath, remotePath);
         },
+        async list(remotePath) {
+          return (await client.list(remotePath)).map((entry) => ({
+            name: entry.name,
+            isDirectory: entry.isDirectory,
+          }));
+        },
+        async removeFile(remotePath) {
+          await client.remove(remotePath);
+        },
+        async removeDir(remotePath) {
+          await client.removeEmptyDir(remotePath);
+        },
         async close() {
           client.close();
         },

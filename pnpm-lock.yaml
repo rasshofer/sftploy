@@ -188,6 +188,9 @@ importers:
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
+      '@types/picomatch':
+        specifier: ^4.0.3
+        version: 4.0.3
       prettier:
         specifier: ^3.10.2
         version: 3.10.2
@@ -203,6 +206,9 @@ importers:
       '@inquirer/password':
         specifier: ^6.0.0
         version: 6.0.0(@types/node@24.19.5)
+      picomatch:
+        specifier: ^4.0.7
+        version: 4.0.7
       tinyglobby:
         specifier: ^0.2.17
         version: 0.2.17
@@ -215,6 +221,9 @@ importers:
       basic-ftp:
         specifier: ^6.2.6
         version: 6.2.6
+      picomatch:
+        specifier: ^4.0.7
+        version: 4.0.7
       tinyglobby:
         specifier: ^0.2.17
         version: 0.2.17
@@ -228,6 +237,9 @@ importers:
       '@inquirer/password':
         specifier: ^6.0.0
         version: 6.0.0(@types/node@24.19.5)
+      picomatch:
+        specifier: ^4.0.7
+        version: 4.0.7
       ssh2-sftp-client:
         specifier: ^13.0.1
         version: 13.0.1
@@ -391,6 +403,9 @@ packages:
 
   '@types/node@24.19.5':
     resolution: {integrity: sha512-ec/rFZqAUZi/EC7ULlCz+5PA1LhVyJRuKosNWxIwxqmTBl2s3HrNfHePxJboPKzzjPl4POoSp1b0bSyrjz2sRQ==}
+
+  '@types/picomatch@4.0.3':
+    resolution: {integrity: sha512-iG0T6+nYJ9FAPmx9SsUlnwcq1ZVRuCXcVEvWnntoPlrOpwtSTKNDC9uVAxTsC3PUvJ+99n4RpAcNgBbHX3JSnQ==}
 
   '@types/ssh2@1.15.6':
     resolution: {integrity: sha512-oGdxhBqcRTwSTKFm+9EiKzkNVYRLEFkcW44lhguvBalGJbWfGnDt/ezwSUZc+SF9m9bMc3VyklNAtp7zICjS5w==}
@@ -871,6 +886,8 @@ snapshots:
   '@types/node@24.19.5':
     dependencies:
       undici-types: 7.24.6
+
+  '@types/picomatch@4.0.3': {}
 
   '@types/ssh2@1.15.6':
     dependencies:

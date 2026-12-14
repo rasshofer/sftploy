@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -11,6 +11,7 @@ import type { DeployOptions, DeployResult } from '../src/deploy.ts';
 export interface Remote {
   /** Contents of all files below a directory, keyed by their relative path */
   read(directory: string): Promise<Record<string, string>>;
+  exists(remotePath: string): Promise<boolean>;
   close(): Promise<void>;
 }
 
@@ -133,6 +134,35 @@ export function integrationSuite<T extends DeployOptions>(server: Server<T>) {
       const remoteRoot = target();
       await deploy({ localRoot: fixture(), remoteRoot, concurrency: 3 });
       assert.equal(Object.keys(await remote.read(remoteRoot)).length, 5);
+    });
+
+    test('deletes stale files and directories', async () => {
+      const localRoot = fixture();
+      const remoteRoot = target();
+      await deploy({ localRoot, remoteRoot });
+      rmSync(path.join(localRoot, 'css'), { recursive: true });
+      rmSync(path.join(localRoot, 'index.html'));
+      rmSync(path.join(localRoot, 'notes.txt'));
+      const result = await deploy({
+        localRoot,
+        remoteRoot,
+        exclude: 'notes.txt',
+        delete: true,
+      });
+      assert.deepEqual(result.deleted.sort(), [
+        'css/',
+        'css/style.css',
+        'index.html',
+      ]);
+      assert.deepEqual(await remote.read(remoteRoot), {
+        '.htaccess': 'Options -Indexes',
+        'img/icons/logo.svg': '<svg></svg>',
+        'notes.txt': 'private',
+      });
+      assert.equal(
+        await remote.exists(path.posix.join(remoteRoot, 'css')),
+        false,
+      );
     });
 
     test('fails with wrong credentials', async () => {

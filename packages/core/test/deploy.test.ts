@@ -10,23 +10,46 @@ mkdirSync(path.join(root, 'css'));
 writeFileSync(path.join(root, 'index.html'), '');
 writeFileSync(path.join(root, 'css', 'style.css'), '');
 
-/** Records all operations instead of talking to a server */
-const fakeConnection = (overrides: Partial<Connection> = {}) => {
+/**
+ * Keeps remote files and directories in memory and records all operations
+ * instead of talking to a server
+ */
+const fakeConnection = (
+  overrides: Partial<Connection> = {},
+  remote = new Map<string, 'file' | 'directory'>(),
+) => {
   const log: string[] = [];
   const connection: Connection = {
     resolve: (remotePath) => remotePath,
     ensureDir: async (remotePath) => {
       log.push(`mkdir ${remotePath}`);
+      remote.set(remotePath, 'directory');
     },
     upload: async (_localPath, remotePath) => {
       log.push(`upload ${remotePath}`);
+      remote.set(remotePath, 'file');
+    },
+    list: async (remotePath) =>
+      [...remote]
+        .filter(([entry]) => path.posix.dirname(entry) === remotePath)
+        .map(([entry, type]) => ({
+          name: path.posix.basename(entry),
+          isDirectory: type === 'directory',
+        })),
+    removeFile: async (remotePath) => {
+      log.push(`rm ${remotePath}`);
+      remote.delete(remotePath);
+    },
+    removeDir: async (remotePath) => {
+      log.push(`rmdir ${remotePath}`);
+      remote.delete(remotePath);
     },
     close: async () => {
       log.push('close');
     },
     ...overrides,
   };
-  return { log, connection };
+  return { log, connection, remote };
 };
 
 test('creates directories before uploading files', async () => {
@@ -173,5 +196,100 @@ test('rejects an invalid concurrency', async () => {
       async () => fakeConnection().connection,
     ),
     /Invalid concurrency/,
+  );
+});
+
+test('deletes stale remote files and directories', async () => {
+  const remote = new Map<string, 'file' | 'directory'>([
+    ['/www', 'directory'],
+    ['/www/old.html', 'file'],
+    ['/www/css', 'directory'],
+    ['/www/css/old.css', 'file'],
+    ['/www/js', 'directory'],
+    ['/www/js/old.js', 'file'],
+    ['/www/uploads', 'directory'],
+    ['/www/uploads/photo.jpg', 'file'],
+    ['/www/.env', 'file'],
+  ]);
+  const { log, connection } = fakeConnection({}, remote);
+  const result = await deploy(
+    {
+      host: 'example.com',
+      localRoot: root,
+      remoteRoot: '/www',
+      exclude: ['uploads', '.env'],
+      delete: true,
+    },
+    async () => connection,
+  );
+  assert.deepEqual(result.deleted.sort(), [
+    'css/old.css',
+    'js/',
+    'js/old.js',
+    'old.html',
+  ]);
+  assert.deepEqual([...remote.keys()].sort(), [
+    '/www',
+    '/www/.env',
+    '/www/css',
+    '/www/css/style.css',
+    '/www/index.html',
+    '/www/uploads',
+    '/www/uploads/photo.jpg',
+  ]);
+  // Files are deleted before their directories and after all uploads
+  assert.ok(log.indexOf('rm /www/js/old.js') < log.indexOf('rmdir /www/js'));
+  assert.ok(
+    log.indexOf('upload /www/index.html') < log.indexOf('rm /www/old.html'),
+  );
+});
+
+test('only deletes files matching the files pattern', async () => {
+  const remote = new Map<string, 'file' | 'directory'>([
+    ['/www', 'directory'],
+    ['/www/old.html', 'file'],
+    ['/www/robots.txt', 'file'],
+  ]);
+  const { connection } = fakeConnection({}, remote);
+  const result = await deploy(
+    {
+      host: 'example.com',
+      localRoot: root,
+      remoteRoot: '/www',
+      files: '**/*.html',
+      delete: true,
+    },
+    async () => connection,
+  );
+  assert.deepEqual(result.deleted, ['old.html']);
+  assert.ok(remote.has('/www/robots.txt'));
+});
+
+test('keeps remote files without the delete option', async () => {
+  const remote = new Map<string, 'file' | 'directory'>([
+    ['/www', 'directory'],
+    ['/www/old.html', 'file'],
+  ]);
+  const { connection } = fakeConnection({}, remote);
+  const result = await deploy(
+    { host: 'example.com', localRoot: root, remoteRoot: '/www' },
+    async () => connection,
+  );
+  assert.deepEqual(result.deleted, []);
+  assert.ok(remote.has('/www/old.html'));
+});
+
+test('refuses to delete when files is a list', async () => {
+  await assert.rejects(
+    deploy(
+      {
+        host: 'example.com',
+        localRoot: root,
+        files: ['index.html'],
+        delete: true,
+      },
+      async () => fakeConnection().connection,
+    ),
+    /cannot be combined with a list of files/,
   );
 });

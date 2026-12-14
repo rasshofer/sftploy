@@ -63,6 +63,10 @@ async function connect(options: FtployOptions): Promise<Remote> {
   };
   return {
     read: (directory) => read(directory),
+    exists: async (remotePath) =>
+      (await client.list(path.posix.dirname(remotePath))).some(
+        (entry) => entry.name === path.posix.basename(remotePath),
+      ),
     close: async () => client.close(),
   };
 }

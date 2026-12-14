@@ -86,3 +86,14 @@ test('rejects invalid numbers', () => {
     );
   }
 });
+
+test('parses boolean options', () => {
+  const load = (argv: string[], env = {}) =>
+    loadOptions(commonOptions, { name: 'sftploy', argv, env, cwd }).delete;
+  assert.equal(load(['--delete']), true);
+  assert.equal(load(['--delete=false']), false);
+  assert.equal(load([], { SFTPLOY_DELETE: '1' }), true);
+  assert.equal(load([], { SFTPLOY_DELETE: 'FALSE' }), false);
+  assert.equal(load([]), undefined);
+  assert.throws(() => load(['--delete=maybe']), /Invalid value for "delete"/);
+});

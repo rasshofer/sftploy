@@ -45,6 +45,7 @@
   "dependencies": {
     "@inquirer/password": "^6.0.0",
     "basic-ftp": "^6.2.6",
+    "picomatch": "^4.0.7",
     "tinyglobby": "^0.2.17"
   },
   "homepage": "https://github.com/rasshofer/sftploy/tree/master/packages/ftploy#readme",

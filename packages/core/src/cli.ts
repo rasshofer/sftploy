@@ -20,8 +20,11 @@ export interface CliConfig<T extends DeployOptions> {
 export function help({ name, protocol, options }: CliConfig<never>): string {
   const rows = Object.entries(options).map(([key, spec]) => {
     const value = spec.type === 'number' ? '<number>' : '<value>';
+    const flag = `--${kebabCase(key)}`;
     return [
-      `--${kebabCase(key)} ${spec.flagValue === undefined ? value : `[${value}]`}`,
+      spec.type === 'boolean'
+        ? flag
+        : `${flag} ${spec.flagValue === undefined ? value : `[${value}]`}`,
       spec.description,
     ];
   });
@@ -73,12 +76,13 @@ export async function runCli<T extends DeployOptions>(
       });
     }
 
-    const { files } = await config.deploy(options as T);
+    const { files, deleted } = await config.deploy(options as T);
+    const summary = [
+      `${files.length} file${files.length === 1 ? '' : 's'} uploaded`,
+      ...(deleted.length ? [`${deleted.length} deleted`] : []),
+    ].join(', ');
     console.log(
-      styleText(
-        'green',
-        `✔ ${config.label} successful (${files.length} file${files.length === 1 ? '' : 's'}).`,
-      ),
+      styleText('green', `✔ ${config.label} successful (${summary}).`),
     );
   } catch (error) {
     console.error(styleText('red', `✖ ${config.label} failed.`));
