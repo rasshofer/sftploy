@@ -1,0 +1,13 @@
+{
+  "name": "ploy-core",
+  "private": true,
+  "description": "Shared code of sftploy and ftploy, bundled into both packages",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@inquirer/password": "^6.0.0",
+    "tinyglobby": "^0.2.17"
+  }
+}

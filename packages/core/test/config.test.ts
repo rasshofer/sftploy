@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { loadOptions } from '../src/config.ts';
+import { commonOptions } from '../src/options.ts';
 
 const cwd = mkdtempSync(path.join(tmpdir(), 'sftploy-'));
 writeFileSync(
@@ -12,15 +13,24 @@ writeFileSync(
 );
 
 test('reads options from sftploy.json', () => {
-  assert.deepEqual(loadOptions({ argv: [], env: {}, cwd }), {
-    host: 'file.example',
-    localRoot: path.join(cwd, 'build'),
-    port: 2222,
-  });
+  assert.deepEqual(
+    loadOptions(commonOptions, {
+      name: 'sftploy',
+      argv: [],
+      env: {},
+      cwd,
+    }),
+    {
+      host: 'file.example',
+      localRoot: path.join(cwd, 'build'),
+      port: 2222,
+    },
+  );
 });
 
 test('environment variables take precedence over sftploy.json', () => {
-  const options = loadOptions({
+  const options = loadOptions(commonOptions, {
+    name: 'sftploy',
     argv: [],
     env: { SFTPLOY_HOST: 'env.example', sftploy_local_root: 'public' },
     cwd,
@@ -30,7 +40,8 @@ test('environment variables take precedence over sftploy.json', () => {
 });
 
 test('arguments take precedence over environment variables', () => {
-  const options = loadOptions({
+  const options = loadOptions(commonOptions, {
+    name: 'sftploy',
     argv: ['--host=args.example', '--port', '22', '--remote-root=/www'],
     env: { SFTPLOY_HOST: 'env.example' },
     cwd,
@@ -42,11 +53,17 @@ test('arguments take precedence over environment variables', () => {
 
 test('a single exclude is a pattern, several are a list', () => {
   assert.equal(
-    loadOptions({ argv: ['--exclude=*.jpg'], env: {}, cwd }).exclude,
+    loadOptions(commonOptions, {
+      name: 'sftploy',
+      argv: ['--exclude=*.jpg'],
+      env: {},
+      cwd,
+    }).exclude,
     '*.jpg',
   );
   assert.deepEqual(
-    loadOptions({
+    loadOptions(commonOptions, {
+      name: 'sftploy',
       argv: ['--exclude=*.jpg', '--exclude=*.png'],
       env: {},
       cwd,

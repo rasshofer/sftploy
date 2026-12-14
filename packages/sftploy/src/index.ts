@@ -1,67 +1,41 @@
 import { readFile } from 'node:fs/promises';
+import { deploy, type DeployOptions, type DeployResult } from 'ploy-core';
 import SftpClient from 'ssh2-sftp-client';
-import { collectFiles, remotePath } from './files.ts';
 
-export interface SftployOptions {
-  host: string;
-  port?: number;
-  username?: string;
-  password?: string;
+export interface SftployOptions extends DeployOptions {
   /** Path to a private key file */
   privateKey?: string;
-  /** Glob pattern or explicit list of files (relative to `localRoot`) */
-  files?: string | string[];
-  localRoot?: string;
-  remoteRoot?: string;
-  /** Glob patterns to ignore (only applied when `files` is a pattern) */
-  exclude?: string | string[];
 }
 
-export interface SftployResult {
-  directories: string[];
-  files: string[];
-}
+export type SftployResult = DeployResult;
 
-export async function sftploy(opts: SftployOptions): Promise<SftployResult> {
-  const options = {
-    port: 22,
-    files: '**/*',
-    localRoot: process.cwd(),
-    remoteRoot: '/',
-    ...opts,
-  };
-
-  const { directories, files } = await collectFiles(options);
-  const client = new SftpClient();
-
-  await client.connect({
-    host: options.host,
-    port: options.port,
-    username: options.username,
-    password: options.password,
-    privateKey: options.privateKey
-      ? await readFile(options.privateKey)
-      : undefined,
+export function sftploy(options: SftployOptions): Promise<SftployResult> {
+  return deploy({ port: 22, ...options }, async (options) => {
+    const client = new SftpClient();
+    await client.connect({
+      host: options.host,
+      port: options.port,
+      username: options.username,
+      password: options.password,
+      privateKey: options.privateKey
+        ? await readFile(options.privateKey)
+        : undefined,
+    });
+    return {
+      resolve: (remotePath) => remotePath,
+      async ensureDir(remotePath) {
+        if (!(await client.exists(remotePath))) {
+          await client.mkdir(remotePath, true);
+        }
+      },
+      async upload(localPath, remotePath) {
+        await client.fastPut(localPath, remotePath);
+      },
+      async close() {
+        await client.end();
+      },
+    };
   });
-
-  try {
-    for (const directory of ['', ...directories]) {
-      const target = remotePath(options.remoteRoot, directory);
-      if (!(await client.exists(target))) {
-        await client.mkdir(target, true);
-      }
-    }
-    for (const file of files) {
-      await client.fastPut(
-        file.local,
-        remotePath(options.remoteRoot, file.relative),
-      );
-    }
-  } finally {
-    await client.end();
-  }
-
-  return { directories, files: files.map((file) => file.relative) };
 }
 
 export default sftploy;

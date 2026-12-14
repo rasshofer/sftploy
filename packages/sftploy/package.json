@@ -39,7 +39,7 @@
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "build": "tsdown",
     "prepublishOnly": "pnpm -w test && pnpm run build"
   },
   "dependencies": {
@@ -47,5 +47,8 @@
     "ssh2-sftp-client": "^13.0.1",
     "tinyglobby": "^0.2.17"
   },
-  "homepage": "https://github.com/rasshofer/sftploy/tree/master/packages/sftploy#readme"
+  "homepage": "https://github.com/rasshofer/sftploy/tree/master/packages/sftploy#readme",
+  "devDependencies": {
+    "ploy-core": "workspace:*"
+  }
 }
