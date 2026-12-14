@@ -49,6 +49,8 @@ npm install -g ftploy
 $ ftploy
 ```
 
+`ftploy --help` lists all options, `ftploy --version` shows the installed version.
+
 The following options may be stored within a `ftploy.json` file in the root of your project or passed as parameters or environment variables (prefixed using `FTPLOY_`). Parameters take precedence over environment variables, which take precedence over `ftploy.json`. For example, your username and password may be provided in the following three ways.
 
 ### `ftploy.json` file

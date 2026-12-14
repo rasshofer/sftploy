@@ -17,6 +17,10 @@ function parseSecure(value: unknown): boolean | 'implicit' {
 
 export const options = {
   ...commonOptions,
+  port: {
+    type: 'number',
+    description: 'Port to connect to (default: 21, 990 for implicit FTPS)',
+  },
   secure: {
     type: 'string',
     description: 'Use FTPS: true (explicit) or implicit',

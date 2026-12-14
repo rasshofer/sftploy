@@ -48,6 +48,8 @@ npm install -g sftploy
 $ sftploy
 ```
 
+`sftploy --help` lists all options, `sftploy --version` shows the installed version.
+
 The following options may be stored within a `sftploy.json` file in the root of your project or passed as parameters or environment variables (prefixed using `SFTPLOY_`). Parameters take precedence over environment variables, which take precedence over `sftploy.json`. For example, your username and password may be provided in the following three ways.
 
 ### `sftploy.json` file
