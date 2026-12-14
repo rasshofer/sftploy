@@ -84,13 +84,20 @@ function fromFile(specs: OptionSpecs, file: string) {
   return result;
 }
 
-function convert(spec: OptionSpec, value: RawValue): unknown {
+function convert(key: string, spec: OptionSpec, value: RawValue): unknown {
   if (spec.parse) {
     return spec.parse(value);
   }
   switch (spec.type) {
-    case 'number':
-      return Number(value);
+    case 'number': {
+      const number = Number(value);
+      if (!Number.isInteger(number) || number < 1) {
+        throw new Error(
+          `Invalid value for "${key}": ${String(value)} (expected a positive integer)`,
+        );
+      }
+      return number;
+    }
     case 'patterns':
       return Array.isArray(value) && value.length === 1 ? value[0] : value;
     default:
@@ -124,7 +131,7 @@ export function loadOptions(
 
   const options: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(merged)) {
-    options[key] = convert(specs[key]!, value);
+    options[key] = convert(key, specs[key]!, value);
   }
   if (typeof options.localRoot === 'string') {
     options.localRoot = path.resolve(cwd, options.localRoot);

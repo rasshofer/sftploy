@@ -71,3 +71,18 @@ test('a single exclude is a pattern, several are a list', () => {
     ['*.jpg', '*.png'],
   );
 });
+
+test('rejects invalid numbers', () => {
+  for (const port of ['abc', '0', '-1', '2.5']) {
+    assert.throws(
+      () =>
+        loadOptions(commonOptions, {
+          name: 'sftploy',
+          argv: [`--port=${port}`],
+          env: {},
+          cwd,
+        }),
+      new RegExp(`Invalid value for "port": ${port}`),
+    );
+  }
+});

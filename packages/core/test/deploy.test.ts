@@ -59,3 +59,14 @@ test('keeps the original error when closing the connection fails', async () => {
     /Upload failed/,
   );
 });
+
+test('rejects invalid ports', async () => {
+  for (const port of [0, 65536, 2.5, NaN]) {
+    await assert.rejects(
+      deploy({ host: 'example.com', port, localRoot: root }, async () => {
+        throw new Error('Should not connect');
+      }),
+      /Invalid port/,
+    );
+  }
+});

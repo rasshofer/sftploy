@@ -39,6 +39,17 @@ export async function deploy<T extends DeployOptions>(
     ...opts,
   };
 
+  if (
+    options.port !== undefined &&
+    !(
+      Number.isInteger(options.port) &&
+      options.port > 0 &&
+      options.port < 65536
+    )
+  ) {
+    throw new Error(`Invalid port: ${options.port}`);
+  }
+
   const { directories, files } = await collectFiles(options);
   const connection = await connect(options);
 
