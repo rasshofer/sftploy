@@ -1,0 +1,18 @@
+{
+  "name": "ploy",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "lint": "prettier --check . && pnpm run typecheck",
+    "test": "pnpm run lint && node --test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2"
+  }
+}

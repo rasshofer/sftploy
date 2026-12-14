@@ -10,7 +10,8 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rasshofer/sftploy.git"
+    "url": "git+https://github.com/rasshofer/sftploy.git",
+    "directory": "packages/sftploy"
   },
   "bugs": {
     "url": "https://github.com/rasshofer/sftploy/issues"
@@ -39,21 +40,12 @@
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
-    "typecheck": "tsc --noEmit",
-    "format": "prettier --write .",
-    "lint": "prettier --check . && pnpm run typecheck",
-    "test": "pnpm run lint && node --test",
-    "prepublishOnly": "pnpm test && pnpm run build"
+    "prepublishOnly": "pnpm -w test && pnpm run build"
   },
   "dependencies": {
     "@inquirer/password": "^6.0.0",
     "ssh2-sftp-client": "^13.0.1",
     "tinyglobby": "^0.2.17"
   },
-  "devDependencies": {
-    "@types/node": "^24.19.5",
-    "prettier": "^3.10.2",
-    "typescript": "^7.0.2"
-  },
-  "packageManager": "pnpm@12.29.0"
+  "homepage": "https://github.com/rasshofer/sftploy/tree/master/packages/sftploy#readme"
 }

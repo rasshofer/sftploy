@@ -184,16 +184,6 @@ settings:
 importers:
 
   .:
-    dependencies:
-      '@inquirer/password':
-        specifier: ^6.0.0
-        version: 6.0.0(@types/node@24.19.5)
-      ssh2-sftp-client:
-        specifier: ^13.0.1
-        version: 13.0.1
-      tinyglobby:
-        specifier: ^0.2.17
-        version: 0.2.17
     devDependencies:
       '@types/node':
         specifier: ^24.19.5
@@ -204,6 +194,30 @@ importers:
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
+
+  packages/ftploy:
+    dependencies:
+      '@inquirer/password':
+        specifier: ^6.0.0
+        version: 6.0.0(@types/node@24.19.5)
+      basic-ftp:
+        specifier: ^6.2.6
+        version: 6.2.6
+      tinyglobby:
+        specifier: ^0.2.17
+        version: 0.2.17
+
+  packages/sftploy:
+    dependencies:
+      '@inquirer/password':
+        specifier: ^6.0.0
+        version: 6.0.0(@types/node@24.19.5)
+      ssh2-sftp-client:
+        specifier: ^13.0.1
+        version: 13.0.1
+      tinyglobby:
+        specifier: ^0.2.17
+        version: 0.2.17
 
 packages:
 
@@ -373,6 +387,10 @@ packages:
 
   asn1@0.2.6:
     resolution: {integrity: sha512-ix/FxPn0MDjeyJ7i/yoHGFt/EX6LyNbxSEhPPXODPL+KB0VPk86UYfL0lMdy+KCnv+fmvIzySwaK5COwqVbWTQ==}
+
+  basic-ftp@6.2.6:
+    resolution: {integrity: sha512-0EjZCaodOz6yiokv2JA1VyKGNdGxULZ+GGlPgG9tm4d+T/bHtX1hUch8CumDneBfpIbiSdn7TaCGwpM+gwsOlw==}
+    engines: {node: '>=10.0.0'}
 
   bcrypt-pbkdf@1.0.2:
     resolution: {integrity: sha512-qeFIXtP4MSoi6NLqO12WfqARWWuCKi2Rn/9hJLEmtB5yTNr9DqFWkJRCf2qShWzPeAMRnOgCrq0sg/KLv5ES9w==}
@@ -587,6 +605,8 @@ snapshots:
   asn1@0.2.6:
     dependencies:
       safer-buffer: 2.1.2
+
+  basic-ftp@6.2.6: {}
 
   bcrypt-pbkdf@1.0.2:
     dependencies:
