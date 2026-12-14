@@ -2,11 +2,14 @@
 
 > A simple (CLI) tool to deploy stuff via SFTP
 
-[![Build Status](https://travis-ci.org/rasshofer/sftploy.svg)](https://travis-ci.org/rasshofer/sftploy)
-[![Dependency Status](https://david-dm.org/rasshofer/sftploy/status.svg)](https://david-dm.org/rasshofer/sftploy)
-[![Dependency Status](https://david-dm.org/rasshofer/sftploy/dev-status.svg)](https://david-dm.org/rasshofer/sftploy)
+[![CI](https://github.com/rasshofer/sftploy/actions/workflows/ci.yml/badge.svg)](https://github.com/rasshofer/sftploy/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/sftploy.svg)](https://www.npmjs.com/package/sftploy)
 
 (Check out [ftploy](https://www.npmjs.com/package/ftploy) for FTP deployments.)
+
+## Requirements
+
+Node.js 22 (22.22.2 or newer), 24 (24.15.0 or newer) or 26+.
 
 ## Usage
 
@@ -15,25 +18,25 @@ npm install --save-dev sftploy
 ```
 
 ```js
-var sftploy = require('sftploy');
+import { sftploy } from 'sftploy';
 
-sftploy({
-  username: 'john',
-  password: 'abc123',
-  privateKey: './id_rsa'
-  host: 'example.com',
-  port: 22,
-  localRoot: './build',
-  remoteRoot: '/www/example.com/'
-  exclude: [
-    '.git'
-  ]
-}).then(function () {
-  console.log('Deployment successful.');
-}).catch(function (error) {
+try {
+  const { files } = await sftploy({
+    username: 'john',
+    password: 'abc123',
+    host: 'example.com',
+    port: 22,
+    localRoot: './build',
+    remoteRoot: '/www/example.com/',
+    exclude: ['.git/**'],
+  });
+  console.log(`Deployed ${files.length} files.`);
+} catch (error) {
   console.error('Deployment failed.', error);
-});
+}
 ```
+
+The package ships TypeScript types (`SftployOptions`, `SftployResult`).
 
 ## CLI
 
@@ -45,7 +48,7 @@ npm install -g sftploy
 $ sftploy
 ```
 
-The following options may be stored within a `sftploy.json` file in the root of your project or passed as parameters or environment variables (prefixed using `sftploy_`). For example, your username and password may be provided in the following three ways.
+The following options may be stored within a `sftploy.json` file in the root of your project or passed as parameters or environment variables (prefixed using `SFTPLOY_`). Parameters take precedence over environment variables, which take precedence over `sftploy.json`. For example, your username and password may be provided in the following three ways.
 
 ### `sftploy.json` file
 
@@ -61,6 +64,8 @@ The following options may be stored within a `sftploy.json` file in the root of 
 ```shell
 $ sftploy --username="john" --password="abc123"
 ```
+
+Parameters may be written in camel case or kebab case (e.g. `--localRoot` or `--local-root`).
 
 ### Environment variables
 
@@ -80,7 +85,7 @@ The SFTP password. In case no password is provided, the CLI will prompt you for 
 
 ### `privateKey`
 
-The SSH private key.
+The path to an SSH private key file.
 
 ### `host`
 
@@ -114,12 +119,12 @@ Default: `/`
 
 Certain files (matching the respective glob patterns) that shall be ignored by SFTPloy. In most cases, you may want to exclude your `.git` directory or directories like `node_modules`.
 
-If you’re using an array of files instead of an glob pattern within the `files` option, `exclude` will be ignored.
+If you’re using an array of files instead of a glob pattern within the `files` option, `exclude` will be ignored.
 
 #### Examples
 
 ```shell
-$ sftploy --exclude=*.jpg --exclude=*.png --exclude=node_modules/**/*
+$ sftploy --exclude="*.jpg" --exclude="*.png" --exclude="node_modules/**"
 ```
 
 ```json
@@ -140,7 +145,7 @@ $ sftploy --exclude=*.jpg --exclude=*.png --exclude=node_modules/**/*
 
 ## License
 
-Copyright (c) 2016 [Thomas Rasshofer](http://thomasrasshofer.com/)  
+Copyright (c) 2016 [Thomas Rasshofer](https://thomasrasshofer.com/)  
 Licensed under the MIT license.
 
 See LICENSE for more info.
